@@ -131,6 +131,16 @@ def get_info(url):
     }
 
 
+def get_direct(url):
+    """Fast path: single-file format URL so the browser downloads straight
+    from the platform CDN and saves to the device in seconds."""
+    proc = run_ytdlp(["-f", "best[ext=mp4][vcodec^=avc1]/best[ext=mp4]/best", "-g", url])
+    lines = [l.strip() for l in proc.stdout.splitlines() if l.strip().startswith("http")]
+    if proc.returncode != 0 or not lines:
+        raise RuntimeError(friendly_error(proc.stderr))
+    return {"direct_url": lines[0]}
+
+
 def download(url, quality):
     tmp = Path(tempfile.mkdtemp(prefix="dl-", dir=DOWNLOADS))
     out_template = str(tmp / "%(title).80s.%(ext)s")
@@ -249,6 +259,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path == "/api/info":
                 self.send_json(get_info(url))
+            elif self.path == "/api/direct":
+                self.send_json(get_direct(url))
             elif self.path == "/api/download":
                 quality = str(data.get("quality") or "best")
                 tmp, file_path = download(url, quality)
