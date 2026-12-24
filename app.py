@@ -82,10 +82,14 @@ def run_ytdlp(args, timeout=TIMEOUT):
     cmd += args
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0 and "not a bot" in (proc.stderr or "").lower():
-        # YouTube's bot wall is sometimes transient; one honest retry.
+        # YouTube bot wall on server IPs: retry via alternate player clients.
         import time
-        time.sleep(4)
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        for client in ("android", "ios", "tv", "mweb"):
+            time.sleep(2)
+            retry = cmd[:-len(args)] + ["--extractor-args", f"youtube:player_client={client}"] + args if args else cmd
+            proc = subprocess.run(retry, capture_output=True, text=True, timeout=timeout)
+            if proc.returncode == 0:
+                break
     return proc
 
 
@@ -93,21 +97,21 @@ def friendly_error(stderr):
     text = (stderr or "").strip()
     low = text.lower()
     if "sign in to confirm" in low or "not a bot" in low:
-        return "Platform ne server ko bot samajh kar rok diya hai. Ye YouTube par server IP ke sath aam hai; apne PC par chalane se aksar theek ho jata hai."
+        return "YouTube blocked this server as a bot. Please try again in a few minutes, or try another link."
     if "age-restricted" in low or "age restricted" in low:
-        return "Ye video age-restricted hai aur platform login mang raha hai, is liye baghair login download nahi ho sakti."
+        return "This video is age-restricted and needs a login, so it cannot be downloaded here."
     if "timed out" in low or "timeout" in low:
-        return "Platform ne jawab dene mein bohat der kar di (timeout). Kuch dair baad dobara try karo."
+        return "The platform took too long to respond. Please try again."
     if "private" in low:
-        return "Ye video private hai, download nahi ho sakti."
+        return "This video is private and cannot be downloaded."
     if "login" in low or "log in" in low or "cookies" in low:
-        return "Is video ke liye login chahiye, is liye download nahi ho sakti."
+        return "This video needs a login, so it cannot be downloaded here."
     if "unavailable" in low or "removed" in low:
-        return "Video available nahi hai ya delete ho chuki hai."
+        return "This video is unavailable or has been removed."
     if "unsupported url" in low:
-        return "Ye website/link support nahi hota."
+        return "This link is not supported."
     last = [line for line in text.splitlines() if line.strip()]
-    return (last[-1][:300] if last else "Kuch masla ho gaya, dobara try karo.")
+    return (last[-1][:300] if last else "Something went wrong. Please try again.")
 
 
 def get_info(url):
@@ -264,11 +268,11 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_json({"error": "Not found"}, 404)
         except subprocess.TimeoutExpired:
-            self.send_json({"error": "Bohat der lag gayi, video bari hai ya platform slow hai. Dobara try karo."}, 504)
+            self.send_json({"error": "It took too long. The video may be large or the platform is slow. Please try again."}, 504)
         except RuntimeError as exc:
             self.send_json({"error": str(exc)}, 502)
         except Exception as exc:  # keep the prototype honest, never crash silently
-            self.send_json({"error": f"Masla: {exc}"}, 500)
+            self.send_json({"error": f"Error: {exc}"}, 500)
 
 
 if __name__ == "__main__":
