@@ -188,6 +188,7 @@ def ensure_phone_friendly(path):
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
     def log_message(self, fmt, *args):
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
 
@@ -262,7 +263,12 @@ class Handler(BaseHTTPRequestHandler):
                                      "attachment; filename*=UTF-8''" + urllib.parse.quote(safe_name))
                     self.end_headers()
                     with open(file_path, "rb") as fh:
-                        shutil.copyfileobj(fh, self.wfile, length=1024 * 256)
+                        while True:
+                            chunk = fh.read(1024 * 64)
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                        self.wfile.flush()
                 finally:
                     shutil.rmtree(tmp, ignore_errors=True)
             else:
