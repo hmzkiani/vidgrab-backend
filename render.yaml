@@ -1,0 +1,13 @@
+# Render free web service (Docker)
+# Signup/deploy Hamza khud karega — ye sirf ready config hai.
+services:
+  - type: web
+    name: vidkaro-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      # PORT Render khud set karta hai, yahan mat dalo

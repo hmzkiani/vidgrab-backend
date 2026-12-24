@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VidKaro — Video Downloader</title>
+<meta name="description" content="TikTok, YouTube, Facebook, Instagram aur X ki public video sab se high original quality mein download karo." />
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#070b16;color:#eef3ff}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,11,22,.82);border-bottom:1px solid rgba(255,255,255,.08)}
+.wrap{width:min(1120px,92%);margin:0 auto}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:900;font-size:21px;letter-spacing:-.02em}
+.logoMark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#6d5cff,#00c2ff);box-shadow:0 10px 28px rgba(80,110,255,.45);font-size:21px}
+.logo small{display:block;font-size:11px;color:#9fb2d8;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.navLinks{display:flex;gap:22px;color:#c7d4f2;font-size:14px;font-weight:700}
+.hero{position:relative;overflow:hidden;padding:64px 0 42px;text-align:center;background:radial-gradient(700px 360px at 20% 0%,rgba(109,92,255,.38),transparent 65%),radial-gradient(700px 360px at 85% 10%,rgba(0,194,255,.28),transparent 65%)}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:8px 13px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.07);color:#cfe0ff;font-size:13px;font-weight:800}
+h1{font-size:clamp(38px,7vw,72px);line-height:1.02;letter-spacing:-.045em;margin:20px auto 14px;max-width:900px}
+.grad{background:linear-gradient(90deg,#8b7cff,#00c2ff,#35e0b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:760px;margin:0 auto;color:#b9c8e8;font-size:clamp(16px,2.4vw,20px);line-height:1.65}
+.tool{margin:34px auto 0;max-width:860px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.step{background:rgba(7,11,22,.45);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px}
+.step b{display:flex;align-items:center;gap:9px;font-size:15px}.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2f6bff;flex:0 0 auto}
+.step p{margin:8px 0 0;color:#aebfe2;font-size:13.5px;line-height:1.5}
+label{font-weight:850;font-size:14px;color:#dce8ff}
+.inputRow{display:flex;gap:10px;margin-top:9px}
+input[type=url]{flex:1;min-width:0;padding:18px 18px;border-radius:17px;border:2px solid rgba(130,165,255,.35);background:#0a1226;color:#fff;font-size:17px;outline:none}
+input[type=url]:focus{border-color:#00c2ff;box-shadow:0 0 0 4px rgba(0,194,255,.16)}
+.pasteBtn,.previewBtn{border:1px solid rgba(255,255,255,.16);background:#18264a;color:#e7efff;border-radius:17px;padding:0 18px;font-weight:850;cursor:pointer;font-size:15px}
+.controls{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;margin-top:14px}
+select{width:100%;padding:17px;border-radius:17px;border:2px solid rgba(53,224,176,.45);background:#0a1a20;color:#eafff7;font-size:16px;font-weight:800;outline:none}
+.downloadBtn{border:0;border-radius:17px;padding:17px 22px;background:linear-gradient(135deg,#6d5cff,#0077ff);color:#fff;font-size:18px;font-weight:950;cursor:pointer;box-shadow:0 16px 36px rgba(0,119,255,.35)}
+button:disabled{opacity:.55;cursor:wait}
+.serviceNote{display:none;margin-top:14px;padding:14px 16px;border-radius:16px;background:#3a2a08;border:1px solid #8a6414;color:#ffe1a1;line-height:1.55;font-weight:700}
+.status{display:none;margin-top:14px;padding:14px 16px;border-radius:16px;line-height:1.55;font-weight:700}
+.status.info{display:block;background:#13294f;border:1px solid #2c4d8f;color:#cfe0ff}
+.status.ok{display:block;background:#0d3324;border:1px solid #1f7a52;color:#b8f4d2}
+.status.err{display:block;background:#3a1620;border:1px solid #7a2a3d;color:#ffc2cd}
+.result{display:none;margin-top:18px;background:rgba(7,11,22,.5);border:1px solid rgba(255,255,255,.12);border-radius:20px;overflow:hidden}
+.result img{width:100%;max-height:340px;object-fit:cover;display:block;background:#0a1226}
+.resultBody{padding:16px}.resultTitle{font-size:18px;font-weight:900;line-height:1.4}.meta{color:#aebfe2;margin-top:6px;line-height:1.55}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:24px}
+.chip{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);font-weight:850;color:#dbe7ff}
+.section{padding:58px 0}.section h2{font-size:clamp(28px,4.5vw,42px);letter-spacing:-.03em;margin:0 0 12px;text-align:center}
+.section .sub{text-align:center;color:#aebfe2;max-width:720px;margin:0 auto 30px;line-height:1.65}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#0d1528;border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:22px}
+.card .icon{font-size:30px}.card h3{margin:12px 0 8px}.card p{color:#aebfe2;line-height:1.65;margin:0}
+.notice{background:#221a08;border:1px solid #6b5216;border-radius:22px;padding:22px;color:#ffe4a8;line-height:1.7}
+.faq{display:grid;gap:12px;max-width:820px;margin:0 auto}
+details{background:#0d1528;border:1px solid rgba(255,255,255,.1);border-radius:17px;padding:17px 19px}
+summary{cursor:pointer;font-weight:900}details p{color:#aebfe2;line-height:1.65}
+footer{border-top:1px solid rgba(255,255,255,.09);padding:30px 0;color:#93a7cd;text-align:center;line-height:1.7}
+@media(max-width:760px){.navLinks{display:none}.hero{padding-top:42px}.tool{padding:17px;border-radius:23px}.steps{grid-template-columns:1fr}.inputRow{flex-direction:column}.pasteBtn{padding:14px}.controls{grid-template-columns:1fr}.grid{grid-template-columns:1fr}input[type=url]{font-size:16px}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap nav">
+  <a class="logo" href="#"><span class="logoMark">&#8595;</span><span>VidKaro<small>Video Downloader</small></span></a>
+  <nav class="navLinks"><a href="#tool">Downloader</a></nav>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <span class="badge">&#9889; Fast &#183; Easy &#183; High Quality</span>
+  <h1>Video link paste karo,<br/><span class="grad">best quality mein download karo</span></h1>
+  <p class="lead">TikTok, YouTube, Facebook, Instagram aur X ki public video ka link paste karo. Preview khud aa jayega, quality pehle se sab se high original par set hai.</p>
+
+  <div class="tool" id="tool">
+    <div class="steps">
+      <div class="step"><b><span class="num">1</span> Link paste karo</b><p>Video ka pura public link yahan paste karo.</p></div>
+      <div class="step"><b><span class="num">2</span> Quality dekho</b><p>Sab se high original quality pehle se selected hai.</p></div>
+      <div class="step"><b><span class="num">3</span> Download dabao</b><p>Preview ke baad bara Download button dabao. Bas.</p></div>
+    </div>
+
+    <label for="url">Video link</label>
+    <div class="inputRow">
+      <input id="url" type="url" placeholder="https://www.tiktok.com/... ya https://youtube.com/watch?v=..." autocomplete="off" />
+      <button class="pasteBtn" id="pasteBtn" type="button">Paste</button>
+      <button class="previewBtn" id="previewBtn" type="button">Preview</button>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label for="quality">Quality</label>
+        <select id="quality">
+          <option value="best" selected="selected">&#11088; Sab se high quality</option>
+          <option value="1080">1080p tak</option>
+          <option value="720">720p tak</option>
+          <option value="480">480p tak &#8212; chhoti file</option>
+          <option value="audio">Sirf audio &#8212; MP3</option>
+        </select>
+      </div>
+      <div>
+        <label>&#160;</label>
+        <button class="downloadBtn" id="downloadBtn" type="button" style="width:100%">&#8595; Download karo</button>
+      </div>
+    </div>
+
+    <div class="serviceNote" id="serviceNote"></div>
+    <div class="status" id="status"></div>
+
+    <section class="result" id="result">
+      <img id="thumb" alt="Video thumbnail" />
+      <div class="resultBody"><div class="resultTitle" id="title"></div><div class="meta" id="meta"></div></div>
+    </section>
+  </div>
+
+  <div class="chips"><span class="chip">TikTok</span><span class="chip">YouTube</span><span class="chip">Facebook</span><span class="chip">Instagram</span><span class="chip">X</span><span class="chip">Pinterest</span><span class="chip">Vimeo</span></div>
+</div></section>
+
+<section class="wrap" style="padding:26px 0 8px"><div class="notice" style="text-align:center"><b>Note:</b> Sirf apni ya ijazat wali public videos download karo. Private, login wali ya DRM videos nahi chalengi.</div></section>
+</main>
+<footer><div class="wrap"><b>VidKaro</b> &#183; Sirf apni ya ijazat wali public videos ke liye.<br/>Private, login wali ya DRM videos support nahi hotin.</div></footer>
+
+<script>
+// ============================================================
+// CONFIG: Backend API ka address yahan dalo.
+// Misal: const API_BASE = "https://api.example.com";
+// Blogger par sirf ye page chalta hai; asal download ke liye
+// alag backend server (yt-dlp wala) connect karna zaroori hai.
+// Jab tak API_BASE khaali hai, download nahi chalega aur user
+// ko saaf message nazar aayega. Koi fake download nahi hoga.
+// ============================================================
+const API_BASE = window.location.origin;
+const $ = function(id){ return document.getElementById(id); };
+const statusBox = $('status');
+function show(kind, text){ statusBox.className = 'status ' + kind; statusBox.textContent = text; }
+function busy(on){ $('previewBtn').disabled = on; $('downloadBtn').disabled = on; $('pasteBtn').disabled = on; }
+function fmtDuration(sec){
+  if(sec === null || sec === undefined || sec === '') return '';
+  sec = Number(sec); if(!isFinite(sec)) return '';
+  const m = Math.floor(sec/60), s = Math.round(sec%60);
+  return m + ':' + String(s).padStart(2,'0');
+}
+function getUrl(){
+  const url = $('url').value.trim();
+  if(!url){ show('err','Pehle video ka link paste karo.'); return null; }
+  if(!/^https?:\/\//i.test(url)){ show('err','Pura link paste karo jo http:// ya https:// se shuru ho.'); return null; }
+  return url;
+}
+function serviceReady(){
+  if(API_BASE && API_BASE.trim()) return true;
+  show('err','Download service abhi connect nahi hui. Website ka design tayyar hai, lekin asal download ke liye backend API connect karna baaki hai.');
+  return false;
+}
+if(!API_BASE || !API_BASE.trim()){
+  const note = $('serviceNote');
+  note.style.display = 'block';
+  note.textContent = 'Download service abhi connect nahi hui. Ye page design preview hai; asal download backend API connect hone ke baad chalega.';
+}
+async function loadPreview(){
+  const url = getUrl(); if(!url) return;
+  if(!serviceReady()) return;
+  busy(true); show('info','Video ki maloomat la raha hoon...');
+  try{
+    const res = await fetch(API_BASE.replace(/\/$/,'') + '/api/info', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({url:url})
+    });
+    const data = await res.json().catch(function(){ return {}; });
+    if(!res.ok) throw new Error(data.error || 'Preview nahi mila. Link check karke dobara try karo.');
+    $('result').style.display = 'block';
+    if(data.thumbnail){ $('thumb').src = data.thumbnail; $('thumb').style.display='block'; }
+    else { $('thumb').style.display='none'; }
+    $('title').textContent = data.title || 'Video';
+    const bits = [data.platform, data.uploader, fmtDuration(data.duration),
+      (data.heights && data.heights.length) ? ('Available quality: ' + data.heights.map(function(h){return h+'p';}).join(', ')) : ''
+    ].filter(Boolean);
+    $('meta').textContent = bits.join(' · ');
+    show('ok','Video mil gayi. Quality sab se high original par set hai. Ab Download dabao.');
+  }catch(e){
+    show('err', e.message || 'Preview nahi mila. Backend chal raha hai ya nahi, check karo.');
+  }finally{ busy(false); }
+}
+async function startDownload(){
+  const url = getUrl(); if(!url) return;
+  if(!serviceReady()) return;
+  busy(true); show('info','Download tayyar ho raha hai... Bari high-quality video par kuch minute lag sakte hain, page band mat karo.');
+  try{
+    const res = await fetch(API_BASE.replace(/\/$/,'') + '/api/download', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({url:url, quality:$('quality').value})
+    });
+    if(!res.ok){
+      const data = await res.json().catch(function(){ return {}; });
+      throw new Error(data.error || 'Download nahi hua. Dobara try karo.');
+    }
+    const blob = await res.blob();
+    const disp = res.headers.get('Content-Disposition') || '';
+    const match = disp.match(/filename\*=UTF-8''([^;]+)/);
+    const name = match ? decodeURIComponent(match[1]) : 'video.mp4';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+    show('ok','Ho gaya! File download ho gayi hai: ' + name);
+  }catch(e){
+    show('err', e.message || 'Download nahi hua. Backend chal raha hai ya nahi, check karo.');
+  }finally{ busy(false); }
+}
+$('previewBtn').addEventListener('click', loadPreview);
+$('downloadBtn').addEventListener('click', startDownload);
+$('pasteBtn').addEventListener('click', async function(){
+  try{
+    const text = await navigator.clipboard.readText();
+    if(text){ $('url').value = text.trim(); loadPreview(); }
+    else show('err','Clipboard khaali hai. Link manually paste karo.');
+  }catch(e){ show('err','Browser ne clipboard ki ijazat nahi di. Link manually paste karo.'); $('url').focus(); }
+});
+$('url').addEventListener('paste', function(){ setTimeout(loadPreview, 300); });
+$('url').addEventListener('keydown', function(e){ if(e.key === 'Enter') loadPreview(); });
+</script>
+</body>
+</html>
