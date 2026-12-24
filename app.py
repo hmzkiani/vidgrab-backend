@@ -69,7 +69,7 @@ def platform_name(url, extractor=""):
 
 
 def run_ytdlp(args, timeout=TIMEOUT):
-    cmd = ytdlp_cmd() + ["--no-playlist", "--no-warnings", "--socket-timeout", "30"]
+    cmd = ytdlp_cmd() + ["--no-playlist", "--no-warnings", "--socket-timeout", "30", "--concurrent-fragments", "8"]
     if shutil.which("node"):
         # YouTube extraction needs a JS runtime for full format lists.
         cmd += ["--js-runtimes", "node"]
@@ -140,18 +140,18 @@ def download(url, quality):
         # Highest resolution the source offers (Hamza's standing choice:
         # quality high honi chahiye), H.264/AAC preferred for phones.
         fmt_args = ["-S", "res,vcodec:h264,acodec:aac",
-                    "-f", "bestvideo+bestaudio/best",
+                    "-f", "bestvideo[vcodec^=avc1]+bestaudio[acodec^=mp4a]/bestvideo[vcodec^=avc1]+bestaudio/bestvideo+bestaudio/best",
                     "--merge-output-format", "mp4"]
     elif quality in ("480", "720", "1080"):
         # res:<n> uses the smaller side, so a vertical Short at "720"
         # correctly becomes 720x1280 instead of 360x640. Prefer H.264/AAC
         # so the MP4 plays on phones; fall back to whatever exists.
         fmt_args = ["-S", f"res:{quality},vcodec:h264,acodec:aac",
-                    "-f", "bestvideo+bestaudio/best",
+                    "-f", "bestvideo[vcodec^=avc1]+bestaudio[acodec^=mp4a]/bestvideo[vcodec^=avc1]+bestaudio/bestvideo+bestaudio/best",
                     "--merge-output-format", "mp4"]
     else:  # 720 default
         fmt_args = ["-S", "res:720,vcodec:h264,acodec:aac",
-                    "-f", "bestvideo+bestaudio/best",
+                    "-f", "bestvideo[vcodec^=avc1]+bestaudio[acodec^=mp4a]/bestvideo[vcodec^=avc1]+bestaudio/bestvideo+bestaudio/best",
                     "--merge-output-format", "mp4"]
     proc = run_ytdlp(fmt_args + ["--max-filesize", MAX_FILESIZE, "-o", out_template, url])
     files = [p for p in tmp.iterdir() if p.is_file() and not p.name.endswith(".part")]
@@ -178,7 +178,7 @@ def ensure_phone_friendly(path):
     out = path.with_name(path.stem + "-h264.mp4")
     proc = subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", str(path),
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
          "-c:a", "aac", "-movflags", "+faststart", str(out)],
         capture_output=True, text=True, timeout=TIMEOUT)
     if proc.returncode == 0 and out.exists() and out.stat().st_size > 0:
